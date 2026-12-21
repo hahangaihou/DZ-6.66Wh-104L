@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DZ 18650 Lithium-ion Battery</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: #f2f2f2;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #333; line-height: 1.5; padding: 15px;
+    display: flex; justify-content: center;
+  }
+  .container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 15px; }
+
+  .lang-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 5px; }
+  .lang-btn {
+    background-color: #ffffff; color: #666; border: 1px solid #ddd;
+    padding: 5px 10px; border-radius: 6px; font-size: 11px; cursor: pointer;
+    transition: all 0.2s ease; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .lang-btn:hover { background-color: #f0f0f0; }
+  .lang-btn.active { background-color: #7b8df4; color: #ffffff; border-color: #7b8df4; }
+  .lang-btn img { width: 16px; height: 12px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 1px rgba(0,0,0,0.2); }
+
+  .card { background-color: #ffffff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+  .section-title { font-size: 16px; font-weight: 700; color: #555; margin-bottom: 12px; }
+  .text-muted { color: #777; font-size: 14px; }
+  .row { display: flex; margin-bottom: 8px; font-size: 14px; }
+  .col-label { width: 120px; color: #777; flex-shrink: 0; }
+  .col-value { color: #333; word-break: break-all; }
+
+  .header-banner { background-color: #7b8df4; color: white; text-align: center; padding: 25px 20px; border-radius: 12px; }
+  .header-banner h1 { font-size: 28px; margin-bottom: 5px; letter-spacing: 1px; }
+  .header-banner p { font-size: 16px; }
+
+  .table-container { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+  .table-blue { background-color: #eaf2fb; color: #444; border-radius: 8px; overflow: hidden; }
+  .table-blue th { background-color: #b3cef0; padding: 12px 10px; border: 1px solid #a3c2e8; font-weight: normal; }
+  .table-blue td { padding: 10px; border-bottom: 1px solid #d0e1f5; border-left: 1px solid #d0e1f5; border-right: 1px solid #d0e1f5; }
+  .table-blue td:last-child { text-align: center; font-weight: 500; color: #5b4fc8; }
+
+  .haz-grid { display: flex; gap: 10px; margin-bottom: 20px; }
+  .haz-item { flex: 1; background: #f4f6fc; border-radius: 8px; padding: 15px 10px; text-align: center; }
+  .haz-symbol { font-size: 18px; font-weight: 700; color: #7b8df4; margin-bottom: 5px; }
+  .haz-name { font-size: 12px; color: #666; margin-bottom: 5px; }
+  .haz-status { font-size: 12px; color: #4a6ad9; font-weight: 600; }
+
+  .substance-title { font-size: 14px; color: #555; margin-bottom: 10px; font-weight: 600; }
+  .substance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .substance-item { background: #fdf2f2; border-radius: 8px; padding: 15px 10px; text-align: center; color: #b33e3e; }
+  .substance-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+  .substance-formula { font-size: 11px; color: #a55; }
+
+  .agent-row { display: flex; gap: 20px; margin-top: 10px; }
+  .agent-pill { flex: 1; text-align: center; background-color: #e6f7e6; color: #2e7d32; padding: 8px 0; border-radius: 20px; font-size: 14px; font-weight: 500; }
+
+  .bottom-icons { display: flex; justify-content: space-around; align-items: center; gap: 24px; background-color: #ffffff; padding: 24px 20px; border-radius: 12px; margin-top: 15px; }
+  .bottom-icons svg { display: block; height: 42px; width: 50px; flex: 0 1 50px; overflow: visible; }
+  .bottom-icons .ce-icon { width: 66px; flex-basis: 66px; height: 42px; }
+  @media (max-width: 380px) {
+    .bottom-icons { gap: 12px; padding: 20px 12px; }
+    .bottom-icons svg { width: 42px; flex-basis: 42px; height: 36px; }
+    .bottom-icons .ce-icon { width: 58px; flex-basis: 58px; height: 36px; }
+  }
+
+  .footer-text { text-align: center; font-size: 11px; color: #999; line-height: 1.6; margin-top: 10px; margin-bottom: 20px; }
+
+  details.card { cursor: pointer; padding: 0; }
+  summary.card-header { display: flex; align-items: center; font-weight: 600; font-size: 14px; padding: 15px 20px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .arrow-icon { display: inline-block; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 6px solid currentColor; margin-right: 10px; transition: transform 0.3s ease; flex-shrink: 0; }
+  details[open] .arrow-icon { transform: rotate(90deg); }
+  .card-content { padding: 0 20px 15px 40px; font-size: 14px; cursor: text; }
+
+  .card-green { background-color: #e9f7ef; color: #1e7e46; border-radius: 12px; }
+  .card-yellow { background-color: #fdf4cd; color: #8c6a08; border-radius: 12px; }
+  .card-green .card-content h4 { margin: 15px 0 5px 0; font-size: 14px; color: #155f33; }
+  .card-green .card-content p { margin-bottom: 10px; color: #333; font-size: 13px; }
+  .card-green .card-content ul { margin: 5px 0 15px 0; padding-left: 20px; color: #444; font-size: 13px; }
+  .card-green .card-content li { margin-bottom: 6px; }
+
+  .card-yellow ol { margin: 0; padding-left: 15px; color: #7a5f11; }
+  .card-yellow li { margin-bottom: 4px; }
+  .warning-icon { margin-right: 6px; }
+
+  .card-purple { background-color: #f6f3fc; border-radius: 12px; }
+  .view-btn { display: inline-flex; align-items: center; background-color: #e4e5ff; color: #5b4fc8; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; transition: background 0.2s; }
+  .view-btn:hover { background-color: #d5d7ff; }
+  .view-btn svg { width: 14px; height: 14px; margin-right: 6px; fill: currentColor; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="lang-bar" id="langBar">
+    <button class="lang-btn active" data-lang="en"><img src="https://flagcdn.com/gb.svg" alt="EN"> EN</button>
+    <button class="lang-btn" data-lang="de"><img src="https://flagcdn.com/de.svg" alt="DE"> DE</button>
+    <button class="lang-btn" data-lang="fr"><img src="https://flagcdn.com/fr.svg" alt="FR"> FR</button>
+    <button class="lang-btn" data-lang="es"><img src="https://flagcdn.com/es.svg" alt="ES"> ES</button>
+    <button class="lang-btn" data-lang="it"><img src="https://flagcdn.com/it.svg" alt="IT"> IT</button>
+    <button class="lang-btn" data-lang="nl"><img src="https://flagcdn.com/nl.svg" alt="NL"> NL</button>
+    <button class="lang-btn" data-lang="pt"><img src="https://flagcdn.com/pt.svg" alt="PT"> PT</button>
+    <button class="lang-btn" data-lang="pl"><img src="https://flagcdn.com/pl.svg" alt="PL"> PL</button>
+    <button class="lang-btn" data-lang="sv"><img src="https://flagcdn.com/se.svg" alt="SV"> SV</button>
+    <button class="lang-btn" data-lang="da"><img src="https://flagcdn.com/dk.svg" alt="DA"> DA</button>
+    <button class="lang-btn" data-lang="fi"><img src="https://flagcdn.com/fi.svg" alt="FI"> FI</button>
+    <button class="lang-btn" data-lang="no"><img src="https://flagcdn.com/no.svg" alt="NO"> NO</button>
+    <button class="lang-btn" data-lang="hr"><img src="https://flagcdn.com/hr.svg" alt="HR"> HR</button>
+    <button class="lang-btn" data-lang="zh"><img src="https://flagcdn.com/cn.svg" alt="CN"> 中文</button>
+  </div>
+
+  <div class="header-banner">
+    <h1 data-i18n="header_title">DZ 18650</h1>
+    <p data-i18n="header_subtitle">Lithium-ion Battery</p>
+  </div>
+
+  <div class="card">
+    <div class="section-title" data-i18n="manu_title">Manufacturer</div>
+    <div style="font-weight: 600; font-size: 15px; margin-bottom: 5px;" data-i18n="manu_name">Shenzhen Da zheng Energy Co., LTD.</div>
+    <div class="text-muted" style="margin-bottom: 10px;" data-i18n="manu_address">
+      509, An Xu Business Park Complex, 35-1 Xiang Yin Road, Nan Lian community, Longgang Street, Longgang District, Shenzhen City, Guangdong Province, China.
+    </div>
+    <div class="row"><div class="col-label" data-i18n="lbl_phone">Phone:</div><div class="col-value">+86 15112356663</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_mobile">Mobile:</div><div class="col-value">+86 15112356663</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_contact">Contact:</div><div class="col-value" data-i18n="manu_contact_name">Cen Yingshun</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_email">Email:</div><div class="col-value">41536882@qq.com</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_website">Website:</div><div class="col-value">https://dazhengnengyuan.1688.com</div></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title" data-i18n="batt_id_title">Battery ID</div>
+    <div class="row"><div class="col-label" data-i18n="lbl_product">Product</div><div class="col-value" data-i18n="val_product">Lithium-ion Battery</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_batt_cat">Battery category</div><div class="col-value" data-i18n="val_batt_cat">Portable battery</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_model">Model</div><div class="col-value">18650</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_batch">Batch</div><div class="col-value">2701-18650-1800-1</div></div>
+
+    <div style="height: 1px; background: #eee; margin: 15px 0;"></div>
+
+    <div class="section-title" data-i18n="manu_fac_title">Manufacturing</div>
+    <div class="row"><div class="col-label" data-i18n="lbl_place">Place</div><div class="col-value" data-i18n="val_place">Shenzhen, Guangdong, China</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_date">Date</div><div class="col-value" data-i18n="val_date">January 2027</div></div>
+
+    <div style="height: 1px; background: #eee; margin: 15px 0;"></div>
+
+    <div class="section-title" data-i18n="spec_title">Specifications</div>
+    <div class="row"><div class="col-label" data-i18n="lbl_weight">Weight</div><div class="col-value">44 g</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_voltage">Voltage</div><div class="col-value">3.7V</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_capacity">Capacity</div><div class="col-value">1800mAh / 6.66Wh</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_chem">Chemistry</div><div class="col-value" data-i18n="val_chem">Li-ion LCO</div></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title" data-i18n="hazard_title">Hazardous Substances</div>
+
+    <div class="haz-grid">
+      <div class="haz-item">
+        <div class="haz-symbol">Hg</div>
+        <div class="haz-name" data-i18n="tbl_mer">Mercury</div>
+        <div class="haz-status" data-i18n="val_nd">Not Detected</div>
+      </div>
+      <div class="haz-item">
+        <div class="haz-symbol">Cd</div>
+        <div class="haz-name" data-i18n="tbl_cad">Cadmium</div>
+        <div class="haz-status" data-i18n="val_nd">Not Detected</div>
+      </div>
+      <div class="haz-item">
+        <div class="haz-symbol">Pb</div>
+        <div class="haz-name" data-i18n="tbl_lead">Lead</div>
+        <div class="haz-status" data-i18n="val_nd">Not Detected</div>
+      </div>
+    </div>
+
+    <div class="substance-title" data-i18n="haz_contains_title">Contains the following hazardous substances</div>
+    <div class="substance-grid">
+      <div class="substance-item">
+        <div class="substance-name" data-i18n="sub_lco">Lithium Cobalt Oxide</div>
+        <div class="substance-formula">LiCoO<sub>2</sub></div>
+      </div>
+      <div class="substance-item">
+        <div class="substance-name" data-i18n="sub_lipf6">Lithium Hexafluorophosphate</div>
+        <div class="substance-formula">LiPF<sub>6</sub></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title" data-i18n="ext_title">Extinguishing Agents</div>
+    <div class="agent-row">
+      <div class="agent-pill" data-i18n="ext_water">Water</div>
+      <div class="agent-pill" data-i18n="ext_sand">Dry Sand</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title" style="line-height: 1.3; margin-bottom: 15px;" data-i18n="chem_title">Chemical Composition (Critical Raw Materials >0.1%)</div>
+    <div class="table-container">
+      <table class="table-blue">
+        <tr>
+          <th style="text-align: left; padding-left: 15px;" data-i18n="chem_name">Chemical Name</th>
+          <th data-i18n="chem_mass">Mass %</th>
+        </tr>
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_al">Aluminium</td><td>5-10%</td></tr>
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_cu">Copper</td><td>7-13%</td></tr>
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_li">Lithium</td><td>1.5-4.2%</td></tr>
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_gra">Graphite</td><td>10-30%</td></tr>
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_ni">Nickel</td><td>1-5%</td></tr>
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_co">Cobalt</td><td>9.0-24.1%</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <details class="card card-green">
+    <summary class="card-header">
+      <span class="arrow-icon"></span>
+      <span data-i18n="green_title">Information Regarding Prevention and Management of Waste Lithium-Ion Batteries</span>
+    </summary>
+    <div class="card-content">
+      <h4 data-i18n="green_a">a) Waste Prevention</h4>
+      <p data-i18n="green_a_desc">To help prevent battery waste and extend battery service life:</p>
+      <ul>
+        <li data-i18n="green_a_li1">Charge and use the battery only as described in this manual.</li>
+        <li data-i18n="green_a_li2">Store the product in a cool, dry place away from direct sunlight, excessive heat, moisture and corrosive environments.</li>
+        <li data-i18n="green_a_li3">Avoid dropping, crushing, puncturing, dismantling, modifying or exposing the battery to excessive mechanical shock.</li>
+        <li data-i18n="green_a_li4">Do not expose the battery to fire or temperatures exceeding the specified operating or storage limits.</li>
+        <li data-i18n="green_a_li5">Proper use, charging and storage will help maximise battery life and reduce waste.</li>
+      </ul>
+      <h4 data-i18n="green_b">b) Separate Collection of Waste Batteries</h4>
+      <p data-i18n="green_b_desc">Do not dispose of lithium-ion batteries with household waste.</p>
+      <ul>
+        <li data-i18n="green_b_li1">At the end of the battery's service life, dispose of it through designated battery collection points or authorised recycling facilities in accordance with local regulations.</li>
+        <li data-i18n="green_b_li2">Where available, use retailer, municipal or producer take-back schemes for waste batteries.</li>
+      </ul>
+      <h4 data-i18n="green_c">c) Collection, Take-Back, Re-use, Repurposing and Treatment</h4>
+      <p data-i18n="green_c_desc">Waste lithium-ion batteries should be collected separately to enable preparation for re-use, repurposing where appropriate, recycling and material recovery.</p>
+      <ul>
+        <li data-i18n="green_c_li1">Separate collection helps conserve valuable raw materials and reduces environmental impacts.</li>
+        <li data-i18n="green_c_li2">Collection and treatment services are available through authorised collection points and recycling facilities.</li>
+      </ul>
+      <h4 data-i18n="green_d">d) Safety Instructions for Handling Waste Batteries</h4>
+      <p data-i18n="green_d_desc">Handle waste batteries carefully to prevent short circuits, fire or leakage.</p>
+      <ul>
+        <li data-i18n="green_d_li1">Do not crush, puncture, dismantle, incinerate or expose waste batteries to excessive heat.</li>
+        <li data-i18n="green_d_li2">If the battery is damaged, swollen, leaking or overheating, discontinue use immediately and dispose of it through an authorised collection facility.</li>
+        <li data-i18n="green_d_li3">Where practical, cover exposed battery terminals with insulating tape before disposal.</li>
+        <li data-i18n="green_d_li4">Store waste batteries in a cool, dry place away from metal objects and combustible materials until they are recycled.</li>
+      </ul>
+      <h4 data-i18n="green_e">e) Meaning of Labels and Symbols</h4>
+      <ul>
+        <li data-i18n="green_e_li1"><strong>Crossed-out wheeled bin symbol:</strong> Indicates that the battery must not be disposed of with household waste and must be collected separately for recycling.</li>
+        <li data-i18n="green_e_li2"><strong>CE marking:</strong> Indicates that the product complies with the applicable European Union legislation and conformity assessment requirements.</li>
+      </ul>
+      <h4 data-i18n="green_f">f) Environmental and Health Impact of Hazardous Substances</h4>
+      <p data-i18n="green_f_desc">Lithium-ion batteries contain substances that may present risks to human health and the environment if improperly handled or disposed of.</p>
+      <ul>
+        <li data-i18n="green_f_li1">Never dispose of batteries in fire, household waste or the natural environment.</li>
+        <li data-i18n="green_f_li2">Proper collection and recycling help prevent environmental pollution, reduce safety risks and enable the recovery of valuable materials for future use.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="card card-yellow">
+    <summary class="card-header">
+      <span class="arrow-icon"></span>
+      <span class="warning-icon">⚠️</span>
+      <span data-i18n="yellow_title">Safety Warning</span>
+    </summary>
+    <div class="card-content">
+      <ol>
+        <li data-i18n="yellow_li1">Keep away from high temperatures.</li>
+        <li data-i18n="yellow_li2">Do not use if submerged in water.</li>
+        <li data-i18n="yellow_li3">Do not open, crush, pierce, or burn.</li>
+        <li data-i18n="yellow_li4">Stop use if swollen or damaged.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="card card-purple">
+    <div class="section-title" data-i18n="doc_title" style="font-size: 15px; color: #4a4458; margin-bottom: 8px;">Declaration of Conformity</div>
+    <p class="text-muted" data-i18n="doc_desc" style="margin-bottom: 15px; line-height: 1.5; color: #666; font-size: 13px;">
+      This product complies with the requirements of the applicable European Union legislation. The Declaration of Conformity (DoC) can be viewed below; the PDF is available on the declaration page.
+    </p>
+    <a href="design/assets/Neck fan EU declaration of conformity DoC.pdf" target="_blank" class="view-btn">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM6 20V4h5v7h7v9H6z"/>
+      </svg>
+      <span data-i18n="doc_btn">View</span>
+    </a>
+  </div>
+
+  <style>
+  .bottom-icons{display:flex;justify-content:center;align-items:center;gap:42px;background:#fff;padding:20px;border-radius:12px;margin-top:15px}
+  .bottom-icons svg{height:40px;width:auto;max-width:60px;display:block}
+  @media(max-width:420px){.bottom-icons{gap:28px}}
+  </style>
+  <div class="bottom-icons" aria-label="Compliance symbols">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="362 280 75 58" role="img" aria-label="CE" focusable="false">
+      <defs>
+        <clipPath id="clip-path1" clipPathUnits="userSpaceOnUse"><path d="M 0,419.528 H 595.276 V 0 H 0 Z" transform="translate(-291.79671,-173.5544)"/></clipPath>
+        <clipPath id="clip-path3" clipPathUnits="userSpaceOnUse"><path d="M 0,419.528 H 595.276 V 0 H 0 Z" transform="translate(-325.55451,-202.45221)"/></clipPath>
+      </defs>
+      <path d="m 0,0 c -7.865,0 -14.244,6.47 -14.244,14.449 0,7.979 6.379,14.449 14.244,14.449 0.363,0 0.721,-0.028 1.076,-0.056 v 5.235 C 0.721,34.097 0.361,34.111 0,34.111 c -10.704,0 -19.382,-8.803 -19.382,-19.662 0,-10.859 8.678,-19.662 19.382,-19.662 0.361,0 0.721,0.014 1.076,0.033 V 0.055 C 0.721,0.028 0.363,0 0,0" style="fill:#231f20;fill-opacity:1;fill-rule:nonzero;stroke:none" transform="matrix(1.3333333,0,0,-1.3333333,389.06227,327.9648)" clip-path="url(#clip-path1)"/>
+      <path d="M 0,0 C 0.363,0 0.721,-0.028 1.076,-0.056 V 5.18 C 0.721,5.199 0.361,5.213 0,5.213 c -10.704,0 -19.382,-8.803 -19.382,-19.662 0,-10.859 8.678,-19.662 19.382,-19.662 0.361,0 0.721,0.014 1.076,0.033 v 5.236 C 0.721,-28.87 0.363,-28.898 0,-28.898 c -6.897,0 -12.648,4.975 -13.961,11.578 h 11.447 v 5.743 H -13.961 C -12.648,-4.975 -6.897,0 0,0" style="fill:#231f20;fill-opacity:1;fill-rule:nonzero;stroke:none" transform="matrix(1.3333333,0,0,-1.3333333,434.07267,289.4344)" clip-path="url(#clip-path3)"/>
+    </svg>
+    <svg role="img" aria-label="WEEE" focusable="false" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="190" height="180" viewBox="330 210 190 180">
+      <defs>
+        <clipPath id="clip-0"><path clip-rule="nonzero" d="M 0.808594 0.0585938 L 191.054688 0.0585938 L 191.054688 200.042969 L 0.808594 200.042969 Z M 0.808594 0.0585938 "/></clipPath>
+        <clipPath id="clip-1"><rect x="0" y="0" width="192" height="201"/></clipPath>
+        <g id="source-5" clip-path="url(#clip-1)">
+          <g clip-path="url(#clip-0)">
+            <path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 75.617188 162.894531 C 76.109375 162.734375 76.453125 162.523438 76.800781 162.523438 C 87.910156 162.507812 99.019531 162.457031 110.128906 162.601562 C 111.222656 162.617188 112.546875 163.625 113.351562 164.535156 C 121.042969 173.234375 135.476562 170.570312 139.289062 159.648438 C 139.925781 157.824219 140.261719 155.890625 140.9375 153.21875 C 151.527344 163.40625 161.660156 173.15625 171.582031 182.703125 C 172.371094 179.785156 171.238281 177.21875 168.652344 174.652344 C 156.789062 162.859375 145.15625 150.839844 133.359375 138.980469 C 131.640625 137.246094 130.949219 135.59375 131.167969 133.066406 C 132.734375 114.789062 134.160156 96.492188 135.539062 78.195312 C 136.003906 72.050781 135.878906 72.039062 142.203125 72.03125 C 143.453125 72.03125 144.707031 71.941406 145.949219 72.046875 C 148.265625 72.238281 148.984375 71.1875 148.933594 68.960938 C 148.835938 64.59375 149.089844 60.214844 148.929688 55.851562 C 148.832031 53.242188 149.800781 51.464844 151.628906 49.679688 C 157.519531 43.925781 163.15625 37.90625 169.0625 32.167969 C 171.851562 29.460938 171.246094 26.613281 169.980469 23.125 C 168.53125 24.097656 167.730469 25.5625 166.605469 26.710938 C 158.753906 34.734375 150.871094 42.730469 142.890625 50.625 C 141.875 51.628906 140.234375 51.992188 138.453125 52.863281 L 138.453125 46.382812 C 139.835938 46.292969 141.226562 46.617188 141.996094 46.070312 C 143.914062 44.710938 146.480469 43.21875 147.03125 41.28125 C 147.535156 39.515625 146.308594 36.28125 144.777344 35.183594 C 143.121094 33.992188 140.230469 34.519531 137.878906 34.300781 C 136.695312 34.1875 135.074219 34.539062 134.398438 33.894531 C 130.183594 29.875 125.039062 27.863281 119.617188 26.183594 C 117.050781 25.390625 113.308594 26.429688 112.5 22.261719 C 112.457031 22.023438 111.636719 21.800781 111.175781 21.796875 C 102.972656 21.769531 94.769531 21.777344 87.492188 21.777344 C 86.066406 23.410156 85.3125 25.105469 84.328125 25.253906 C 80.433594 25.835938 76.464844 25.9375 72.246094 26.234375 C 72.304688 23.210938 71.175781 22.1875 68.414062 22.265625 C 65.652344 22.34375 65.824219 23.878906 65.296875 25.773438 C 64.855469 27.351562 63.328125 28.714844 62.078125 29.964844 C 58.90625 33.128906 53.046875 33.558594 52.492188 39.445312 C 52.464844 39.746094 51.273438 39.816406 50.964844 40.242188 C 50.253906 41.21875 49.226562 42.398438 49.324219 43.402344 C 49.410156 44.339844 50.742188 45.195312 51.605469 46.003906 C 52.183594 46.546875 53.40625 46.871094 53.476562 47.410156 C 53.964844 51.109375 54.226562 54.835938 54.609375 59.125 C 41.921875 46.910156 29.886719 35.324219 18.003906 23.890625 C 17.179688 27.46875 18.273438 30.507812 21.328125 33.433594 C 30.253906 41.980469 38.65625 51.074219 47.691406 59.5 C 53.035156 64.484375 56.238281 69.664062 56.679688 77.351562 C 57.691406 94.910156 59.804688 112.402344 61.226562 129.941406 C 61.371094 131.71875 60.308594 134.078125 59.023438 135.402344 C 46.25 148.570312 33.359375 161.625 20.382812 174.59375 C 17.890625 177.078125 17.65625 179.597656 19.003906 183.832031 C 33.765625 169.007812 48 154.71875 62.597656 140.058594 C 62.847656 143.160156 62.707031 145.832031 63.347656 148.304688 C 64.644531 153.34375 61.386719 159.542969 67.140625 163.507812 C 67.511719 163.761719 67.214844 164.941406 67.285156 165.683594 C 67.375 166.632812 67.523438 167.570312 67.644531 168.527344 L 75.152344 168.527344 C 75.316406 166.519531 75.46875 164.703125 75.617188 162.894531 M 191.054688 200.039062 L 0.808594 200.039062 L 0.808594 0.0585938 L 191.054688 0.0585938 Z M 191.054688 200.039062 "/>
+          </g>
+          <path fill-rule="nonzero" fill="rgb(13.725281%, 12.156677%, 12.548828%)" fill-opacity="1" d="M 107.511719 30.222656 C 106.558594 27.433594 104.808594 27.109375 94.152344 27.792969 C 93.117188 27.859375 92.132812 28.6875 91.125 29.160156 C 91.292969 29.515625 91.460938 29.871094 91.625 30.222656 Z M 144.703125 67.90625 L 144.703125 57.300781 C 138.324219 61.769531 136.335938 64.429688 136.753906 67.90625 Z M 125.347656 164.8125 C 131.027344 164.738281 135.542969 160.210938 135.535156 154.597656 C 135.53125 148.878906 131.042969 144.320312 125.429688 144.324219 C 119.308594 144.328125 114.667969 148.945312 114.789062 154.902344 C 114.90625 160.359375 119.730469 164.890625 125.347656 164.8125 M 113.355469 31.585938 C 112.148438 32.390625 110.957031 33.851562 109.726562 33.890625 C 102.878906 34.097656 96.015625 33.984375 89.160156 33.902344 C 88.40625 33.890625 87.644531 33.394531 86.902344 33.074219 C 85.714844 32.558594 84.566406 31.621094 83.359375 31.546875 C 81.269531 31.421875 79.148438 31.96875 77.039062 31.953125 C 74.230469 31.9375 71.808594 32.21875 71.808594 35.945312 C 70.042969 35.945312 68.335938 36.421875 67.117188 35.851562 C 64.386719 34.574219 62.613281 35.921875 60.878906 37.507812 C 60.035156 38.285156 59.507812 39.40625 58.835938 40.371094 C 60.011719 40.773438 61.1875 41.523438 62.367188 41.527344 C 84.183594 41.578125 106 41.546875 127.816406 41.515625 C 129.117188 41.515625 130.417969 41.378906 132.476562 41.265625 C 127.621094 33.480469 120.324219 32.214844 113.355469 31.585938 M 66.882812 125.03125 C 74.617188 118.160156 82.769531 110.921875 90.203125 104.324219 C 80.457031 94.335938 71.367188 85.019531 62.042969 75.464844 C 63.714844 92.605469 65.371094 109.546875 66.882812 125.03125 M 98.640625 103.570312 C 107.296875 112.523438 116.023438 121.546875 125.496094 131.339844 C 127.007812 111.097656 128.429688 92.09375 129.886719 72.644531 C 119.207031 83.214844 109.09375 93.222656 98.640625 103.570312 M 94.769531 107.824219 C 94.230469 108.117188 93.84375 108.230469 93.59375 108.480469 C 85.511719 116.605469 77.429688 124.734375 69.390625 132.90625 C 68.824219 133.480469 68.222656 134.40625 68.261719 135.136719 C 68.675781 142.171875 69.21875 149.199219 69.746094 156.488281 C 82.433594 156.488281 94.628906 156.546875 106.8125 156.359375 C 107.640625 156.347656 109.003906 154.570312 109.164062 153.476562 C 110.335938 145.5 114.773438 140.675781 122.558594 138.816406 C 123.308594 138.636719 124.039062 138.371094 124.800781 138.140625 C 114.699219 127.941406 104.820312 117.96875 94.769531 107.824219 M 93.683594 98.921875 C 103.824219 89.132812 113.3125 79.5625 123.289062 70.535156 C 127.753906 66.488281 130.042969 62.234375 129.175781 56.261719 C 129.007812 55.113281 129.207031 52.980469 129.71875 52.8125 C 134.945312 51.132812 131.410156 47.261719 132.664062 44.277344 L 59.140625 44.277344 C 59.820312 51.445312 60.378906 58.359375 61.222656 65.238281 C 61.363281 66.414062 62.582031 67.566406 63.511719 68.519531 C 68.21875 73.339844 72.992188 78.085938 77.742188 82.863281 C 83.175781 88.332031 88.605469 93.804688 93.683594 98.921875 M 75.617188 162.894531 C 75.464844 164.703125 75.316406 166.523438 75.148438 168.527344 L 67.644531 168.527344 C 67.519531 167.574219 67.375 166.632812 67.285156 165.683594 C 67.214844 164.941406 67.511719 163.761719 67.140625 163.507812 C 61.386719 159.542969 64.644531 153.347656 63.347656 148.304688 C 62.710938 145.832031 62.851562 143.160156 62.597656 140.058594 C 48 154.71875 33.765625 169.007812 19.003906 183.832031 C 17.65625 179.601562 17.890625 177.078125 20.382812 174.59375 C 33.359375 161.625 46.25 148.570312 59.023438 135.402344 C 60.308594 134.078125 61.367188 131.71875 61.226562 129.941406 C 59.804688 112.402344 57.691406 94.910156 56.679688 77.351562 C 56.234375 69.664062 53.035156 64.484375 47.6875 59.496094 C 38.660156 51.074219 30.253906 41.980469 21.328125 33.4375 C 18.273438 30.507812 17.179688 27.46875 18.003906 23.890625 C 29.886719 35.324219 41.921875 46.910156 54.609375 59.125 C 54.226562 54.835938 53.964844 51.109375 53.476562 47.410156 C 53.40625 46.871094 52.183594 46.546875 51.605469 46.003906 C 50.742188 45.199219 49.410156 44.339844 49.324219 43.402344 C 49.226562 42.398438 50.253906 41.21875 50.964844 40.242188 C 51.273438 39.816406 52.464844 39.746094 52.492188 39.445312 C 53.046875 33.558594 58.90625 33.128906 62.078125 29.960938 C 63.328125 28.714844 64.855469 27.351562 65.296875 25.773438 C 65.824219 23.878906 65.652344 22.34375 68.414062 22.265625 C 71.175781 22.1875 72.304688 23.210938 72.246094 26.234375 C 76.464844 25.9375 80.433594 25.835938 84.324219 25.253906 C 85.3125 25.105469 86.066406 23.410156 87.492188 21.777344 C 94.769531 21.777344 102.972656 21.769531 111.175781 21.796875 C 111.632812 21.800781 112.453125 22.023438 112.5 22.261719 C 113.308594 26.429688 117.050781 25.390625 119.617188 26.183594 C 125.039062 27.863281 130.183594 29.875 134.398438 33.894531 C 135.074219 34.539062 136.695312 34.191406 137.875 34.300781 C 140.230469 34.519531 143.121094 33.992188 144.777344 35.183594 C 146.308594 36.28125 147.53125 39.515625 147.03125 41.28125 C 146.480469 43.21875 143.917969 44.710938 141.996094 46.070312 C 141.222656 46.617188 139.835938 46.292969 138.453125 46.382812 L 138.453125 52.863281 C 140.234375 51.992188 141.875 51.625 142.890625 50.625 C 150.871094 42.730469 158.753906 34.734375 166.609375 26.710938 C 167.730469 25.5625 168.53125 24.097656 169.980469 23.125 C 171.246094 26.613281 171.851562 29.460938 169.0625 32.167969 C 163.15625 37.90625 157.519531 43.929688 151.628906 49.683594 C 149.800781 51.464844 148.832031 53.238281 148.929688 55.851562 C 149.09375 60.214844 148.835938 64.59375 148.933594 68.960938 C 148.984375 71.1875 148.265625 72.238281 145.949219 72.046875 C 144.707031 71.941406 143.453125 72.027344 142.203125 72.03125 C 135.882812 72.039062 136.003906 72.050781 135.539062 78.195312 C 134.160156 96.492188 132.734375 114.785156 131.167969 133.066406 C 130.949219 135.589844 131.636719 137.246094 133.359375 138.980469 C 145.15625 150.839844 156.789062 162.859375 168.652344 174.652344 C 171.238281 177.222656 172.371094 179.785156 171.582031 182.703125 C 161.660156 173.15625 151.527344 163.40625 140.9375 153.21875 C 140.265625 155.890625 139.929688 157.824219 139.289062 159.648438 C 135.472656 170.570312 121.042969 173.238281 113.351562 164.539062 C 112.542969 163.625 111.222656 162.617188 110.128906 162.601562 C 99.019531 162.457031 87.910156 162.507812 76.800781 162.523438 C 76.453125 162.523438 76.109375 162.734375 75.617188 162.894531 "/>
+          <path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 91.21875 79.445312 C 97.710938 79.445312 104.011719 79.496094 110.3125 79.367188 C 110.960938 79.351562 112.046875 78.320312 112.136719 77.652344 C 112.378906 75.824219 112.363281 73.914062 112.109375 72.085938 C 112.011719 71.386719 111 70.285156 110.386719 70.269531 C 104.082031 70.136719 97.773438 70.1875 91.21875 70.1875 Z M 93.679688 98.921875 C 88.601562 93.804688 83.175781 88.332031 77.742188 82.863281 C 72.992188 78.085938 68.21875 73.339844 63.511719 68.519531 C 62.582031 67.566406 61.363281 66.414062 61.222656 65.238281 C 60.382812 58.359375 59.820312 51.445312 59.140625 44.277344 L 132.664062 44.277344 C 131.410156 47.261719 134.945312 51.132812 129.71875 52.8125 C 129.207031 52.980469 129.007812 55.113281 129.175781 56.261719 C 130.042969 62.234375 127.753906 66.488281 123.289062 70.53125 C 113.3125 79.5625 103.824219 89.132812 93.679688 98.921875 "/>
+          <path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 94.769531 107.824219 C 104.820312 117.96875 114.699219 127.941406 124.800781 138.140625 C 124.039062 138.371094 123.308594 138.636719 122.558594 138.816406 C 114.773438 140.675781 110.335938 145.5 109.164062 153.476562 C 109.003906 154.570312 107.640625 156.347656 106.816406 156.359375 C 94.625 156.546875 82.433594 156.488281 69.746094 156.488281 C 69.21875 149.199219 68.675781 142.167969 68.261719 135.132812 C 68.222656 134.40625 68.824219 133.480469 69.390625 132.90625 C 77.429688 124.734375 85.511719 116.605469 93.59375 108.480469 C 93.84375 108.230469 94.230469 108.117188 94.769531 107.824219 "/>
+          <path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 98.640625 103.570312 C 109.09375 93.222656 119.207031 83.214844 129.886719 72.644531 C 128.429688 92.09375 127.007812 111.097656 125.496094 131.339844 C 116.023438 121.546875 107.296875 112.523438 98.640625 103.570312 "/>
+          <path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 66.882812 125.03125 C 65.371094 109.546875 63.714844 92.605469 62.042969 75.464844 C 71.367188 85.019531 80.457031 94.335938 90.203125 104.324219 C 82.769531 110.921875 74.617188 118.160156 66.882812 125.03125 "/>
+          <path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 113.355469 31.589844 C 120.324219 32.214844 127.621094 33.480469 132.476562 41.265625 C 130.417969 41.378906 129.117188 41.515625 127.816406 41.515625 C 106 41.546875 84.183594 41.578125 62.367188 41.527344 C 61.1875 41.523438 60.011719 40.773438 58.835938 40.371094 C 59.507812 39.40625 60.035156 38.285156 60.878906 37.511719 C 62.613281 35.921875 64.386719 34.574219 67.117188 35.851562 C 68.335938 36.421875 70.042969 35.945312 71.808594 35.945312 C 71.808594 32.21875 74.230469 31.9375 77.039062 31.953125 C 79.148438 31.96875 81.269531 31.421875 83.359375 31.546875 C 84.566406 31.621094 85.714844 32.558594 86.902344 33.074219 C 87.644531 33.394531 88.40625 33.890625 89.160156 33.902344 C 96.015625 33.984375 102.878906 34.097656 109.726562 33.886719 C 110.957031 33.851562 112.148438 32.390625 113.355469 31.589844 "/>
+          <path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 125.179688 159.117188 C 127.71875 158.894531 129.445312 157.6875 129.375 154.957031 C 129.308594 152.292969 127.628906 150.867188 125.042969 150.90625 C 122.625 150.941406 121.03125 152.289062 121.03125 154.828125 C 121.03125 157.457031 122.492188 158.917969 125.179688 159.117188 M 125.347656 164.8125 C 119.730469 164.890625 114.90625 160.359375 114.789062 154.902344 C 114.667969 148.945312 119.308594 144.328125 125.429688 144.324219 C 131.042969 144.320312 135.53125 148.878906 135.535156 154.597656 C 135.542969 160.210938 131.027344 164.738281 125.347656 164.8125 "/>
+          <path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 144.703125 67.90625 L 136.753906 67.90625 C 136.332031 64.429688 138.328125 61.769531 144.703125 57.300781 Z M 144.703125 67.90625 "/>
+          <path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 107.511719 30.222656 L 91.625 30.222656 C 91.460938 29.871094 91.292969 29.515625 91.125 29.160156 C 92.132812 28.6875 93.117188 27.859375 94.152344 27.792969 C 104.808594 27.109375 106.558594 27.433594 107.511719 30.222656 "/>
+          <path fill-rule="nonzero" fill="rgb(13.725281%, 12.156677%, 12.548828%)" fill-opacity="1" d="M 91.21875 79.445312 L 91.21875 70.1875 C 97.773438 70.1875 104.082031 70.136719 110.386719 70.269531 C 111 70.285156 112.011719 71.386719 112.109375 72.085938 C 112.363281 73.914062 112.378906 75.824219 112.136719 77.652344 C 112.046875 78.320312 110.960938 79.351562 110.3125 79.367188 C 104.011719 79.496094 97.710938 79.445312 91.21875 79.445312 "/>
+          <path fill-rule="nonzero" fill="rgb(13.725281%, 12.156677%, 12.548828%)" fill-opacity="1" d="M 125.179688 159.117188 C 122.492188 158.917969 121.03125 157.457031 121.03125 154.828125 C 121.03125 152.289062 122.625 150.941406 125.042969 150.90625 C 127.628906 150.867188 129.308594 152.292969 129.375 154.957031 C 129.445312 157.6875 127.71875 158.894531 125.179688 159.117188 "/>
+        </g>
+      </defs>
+      <use xlink:href="#source-5" transform="matrix(1, 0, 0, 1, 325, 197)"/>
+    </svg>
+  </div>
+
+  <div class="footer-text" data-i18n="footer_text">
+    Shenzhen Da zheng Energy Co., LTD.<br>
+    Compliant with Regulation (EU) 2023/1542 (EU Battery Regulation)
+  </div>
+
+</div>
+
+<script>
+  const translations = {
+    en: {
+      header_title: "DZ 18650", header_subtitle: "Lithium-ion Battery",
+      manu_title: "Manufacturer",
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.",
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, Nan Lian community, Longgang Street, Longgang District, Shenzhen City, Guangdong Province, China.",
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Phone:", lbl_mobile: "Mobile:", lbl_contact: "Contact:", lbl_email: "Email:", lbl_website: "Website:",
+      batt_id_title: "Battery ID", lbl_product: "Product", val_product: "Lithium-ion Battery", lbl_batt_cat: "Battery category", val_batt_cat: "Portable battery", lbl_model: "Model", lbl_batch: "Batch",
+      manu_fac_title: "Manufacturing", lbl_place: "Place", val_place: "Shenzhen, Guangdong, China", lbl_date: "Date", val_date: "January 2027",
+      spec_title: "Specifications", lbl_weight: "Weight", lbl_size: "Size (mm) L*W", lbl_voltage: "Voltage", lbl_capacity: "Capacity", lbl_chem: "Chemistry", val_chem: "Li-ion LCO",
+      hazard_title: "Hazardous Substances", val_nd: "Not Detected", tbl_lead: "Lead", tbl_cad: "Cadmium", tbl_mer: "Mercury",
+      haz_contains_title: "Contains the following hazardous substances",
+      sub_lco: "Lithium Cobalt Oxide", sub_lipf6: "Lithium Hexafluorophosphate",
+      ext_title: "Extinguishing Agents", ext_water: "Water", ext_sand: "Dry Sand",
+      chem_title: "Chemical Composition (Critical Raw Materials >0.1%)", chem_name: "Chemical Name", chem_mass: "Mass %", chem_li: "Lithium", chem_fe: "Fe", chem_gra: "Graphite", chem_al: "Aluminium", chem_cu: "Copper", chem_ni: "Nickel", chem_co: "Cobalt",
+      green_title: "Information Regarding Prevention and Management of Waste Lithium-Ion Batteries",
+      green_a: "a) Waste Prevention", green_a_desc: "To help prevent battery waste and extend battery service life:",
+      green_a_li1: "Charge and use the battery only as described in this manual.", green_a_li2: "Store the product in a cool, dry place away from direct sunlight, excessive heat, moisture and corrosive environments.", green_a_li3: "Avoid dropping, crushing, puncturing, dismantling, modifying or exposing the battery to excessive mechanical shock.", green_a_li4: "Do not expose the battery to fire or temperatures exceeding the specified operating or storage limits.", green_a_li5: "Proper use, charging and storage will help maximise battery life and reduce waste.",
+      green_b: "b) Separate Collection of Waste Batteries", green_b_desc: "Do not dispose of lithium-ion batteries with household waste.",
+      green_b_li1: "At the end of the battery's service life, dispose of it through designated battery collection points or authorised recycling facilities in accordance with local regulations.", green_b_li2: "Where available, use retailer, municipal or producer take-back schemes for waste batteries.",
+      green_c: "c) Collection, Take-Back, Re-use, Repurposing and Treatment", green_c_desc: "Waste lithium-ion batteries should be collected separately to enable preparation for re-use, repurposing where appropriate, recycling and material recovery.",
+      green_c_li1: "Separate collection helps conserve valuable raw materials and reduces environmental impacts.", green_c_li2: "Collection and treatment services are available through authorised collection points and recycling facilities.",
+      green_d: "d) Safety Instructions for Handling Waste Batteries", green_d_desc: "Handle waste batteries carefully to prevent short circuits, fire or leakage.",
+      green_d_li1: "Do not crush, puncture, dismantle, incinerate or expose waste batteries to excessive heat.", green_d_li2: "If the battery is damaged, swollen, leaking or overheating, discontinue use immediately and dispose of it through an authorised collection facility.", green_d_li3: "Where practical, cover exposed battery terminals with insulating tape before disposal.", green_d_li4: "Store waste batteries in a cool, dry place away from metal objects and combustible materials until they are recycled.",
+      green_e: "e) Meaning of Labels and Symbols", green_e_li1: "<strong>Crossed-out wheeled bin symbol:</strong> Indicates that the battery must not be disposed of with household waste and must be collected separately for recycling.", green_e_li2: "<strong>CE marking:</strong> Indicates that the product complies with the applicable European Union legislation and conformity assessment requirements.",
+      green_f: "f) Environmental and Health Impact of Hazardous Substances", green_f_desc: "Lithium-ion batteries contain substances that may present risks to human health and the environment if improperly handled or disposed of.",
+      green_f_li1: "Never dispose of batteries in fire, household waste or the natural environment.", green_f_li2: "Proper collection and recycling help prevent environmental pollution, reduce safety risks and enable the recovery of valuable materials for future use.",
+      yellow_title: "Safety Warning", yellow_li1: "Keep away from high temperatures.", yellow_li2: "Do not use if submerged in water.", yellow_li3: "Do not open, crush, pierce, or burn.", yellow_li4: "Stop use if swollen or damaged.",
+      doc_title: "Declaration of Conformity",
+      doc_desc: "This product complies with the requirements of the applicable European Union legislation. The Declaration of Conformity (DoC) can be viewed below; the PDF is available on the declaration page.",
+      doc_btn: "View",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Compliant with Regulation (EU) 2023/1542 (EU Battery Regulation)"
+    },
+    zh: {
+      header_title: "大正18650", header_subtitle: "锂离子电池",
+      manu_title: "制造商",
+      manu_name: "深圳市大正能源有限公司",
+      manu_address: "中国广东省深圳市龙岗区龙岗街道南联社区向银路35-1号安旭商务园综合楼509室",
+      manu_contact_name: "岑英舜",
+      lbl_phone: "电话:", lbl_mobile: "手机:", lbl_contact: "联系人:", lbl_email: "邮箱:", lbl_website: "网站:",
+      batt_id_title: "电池 ID", lbl_product: "产品", val_product: "锂离子电池", lbl_batt_cat: "电池类别", val_batt_cat: "便携式电池", lbl_model: "型号", lbl_batch: "批次",
+      manu_fac_title: "制造信息", lbl_place: "地点", val_place: "中国广东深圳", lbl_date: "日期", val_date: "2027年1月",
+      spec_title: "规格参数", lbl_weight: "重量", lbl_size: "尺寸 (mm) 长*宽", lbl_voltage: "电压", lbl_capacity: "容量", lbl_chem: "化学成分", val_chem: "Li-ion LCO",
+      hazard_title: "有害物质", val_nd: "未检出", tbl_lead: "铅", tbl_cad: "镉", tbl_mer: "汞",
+      haz_contains_title: "包含以下有害物质",
+      sub_lco: "钴酸锂", sub_lipf6: "六氟磷酸锂",
+      ext_title: "灭火剂", ext_water: "水", ext_sand: "干砂",
+      chem_title: "化学成分 (关键原材料 >0.1%)", chem_name: "化学品名称", chem_mass: "质量占比", chem_li: "锂", chem_fe: "铁", chem_gra: "石墨", chem_al: "铝", chem_cu: "铜", chem_ni: "镍（电池级）", chem_co: "钴",
+      green_title: "废弃锂离子电池的预防与管理信息",
+      green_a: "a) 废物预防", green_a_desc: "为了帮助防止电池浪费并延长电池使用寿命：",
+      green_a_li1: "仅按照本手册所述充电和使用电池。", green_a_li2: "将产品存放在阴凉、干燥的地方，远离阳光直射、过热、潮湿和腐蚀性环境。", green_a_li3: "避免跌落、挤压、刺穿、拆卸、改装或将电池暴露在过度的机械冲击下。", green_a_li4: "不要将电池暴露在火中或超过指定操作或存储限制的温度下。", green_a_li5: "正确的使用、充电和存放有助于最大化电池寿命并减少浪费。",
+      green_b: "b) 废弃电池分类收集", green_b_desc: "请勿将锂离子电池与生活垃圾一起丢弃。",
+      green_b_li1: "在电池使用寿命结束时，请根据当地法规，通过指定的电池收集点或授权的回收设施进行处置。", green_b_li2: "在可行的情况下，使用零售商、市政或生产商的废弃电池回收计划。",
+      green_c: "c) 收集、回收、再利用、翻新和处理", green_c_desc: "废弃锂离子电池应分类收集，以便进行再利用准备、适当的翻新、回收和材料回收。",
+      green_c_li1: "分类收集有助于节约有价值的原材料并减少环境影响。", green_c_li2: "可通过授权的收集点和回收设施获取收集和处理服务。",
+      green_d: "d) 处理废弃电池的安全说明", green_d_desc: "小心处理废弃电池，以防止短路、火灾或泄漏。",
+      green_d_li1: "请勿挤压、刺穿、拆卸、焚烧废弃电池或将其暴露在过热环境中。", green_d_li2: "如果电池损坏、膨胀、泄漏或过热，请立即停止使用，并通过授权的收集设施进行处置。", green_d_li3: "在可行的情况下，在处置前用绝缘胶带覆盖裸露的电池端子。", green_d_li4: "将废弃电池存放在阴凉、干燥的地方，远离金属物体和可燃材料，直到它们被回收。",
+      green_e: "e) 标签和符号的含义", green_e_li1: "<strong>打叉的带轮垃圾桶符号：</strong> 表示该电池不得与生活垃圾一起丢弃，必须分类收集以进行回收。", green_e_li2: "<strong>CE 标志：</strong> 表示产品符合适用的欧盟法规和合格评定要求。",
+      green_f: "f) 有害物质对环境和健康的影响", green_f_desc: "如果处理或处置不当，锂离子电池包含的物质可能会对人类健康和环境造成风险。",
+      green_f_li1: "切勿将电池丢入火中、生活垃圾或自然环境中。", green_f_li2: "正确的收集和回收有助于防止环境污染，降低安全风险，并为未来使用回收有价值的材料。",
+      yellow_title: "安全警告", yellow_li1: "远离高温。", yellow_li2: "如果浸入水中，请勿使用。", yellow_li3: "请勿打开、挤压、刺穿或燃烧。", yellow_li4: "如果电池膨胀或损坏，请停止使用。",
+      doc_title: "符合性声明",
+      doc_desc: "本产品符合适用的欧盟法规要求。符合性声明 (DoC) 可以在下方查看；PDF 可在声明页面获取。",
+      doc_btn: "查看",
+      footer_text: "深圳市大正能源有限公司<br>符合法规 (EU) 2023/1542 (欧盟电池法规)"
+    },
+    de: { val_date: "Januar 2027" },
+    fr: { val_date: "Janvier 2027" },
+    es: { val_date: "Enero 2027" },
+    it: { val_date: "Gennaio 2027" },
+    nl: { val_date: "Januari 2027" },
+    pt: { val_date: "Janeiro de 2027" },
+    pl: { val_date: "Styczeń 2027" },
+    sv: { val_date: "Januari 2027" },
+    da: { val_date: "Januar 2027" },
+    fi: { val_date: "Tammikuu 2027" },
+    no: { val_date: "Januar 2027" },
+    hr: { val_date: "Siječanj 2027" }
+  };
+
+  const langButtons = document.querySelectorAll('.lang-btn');
+
+  function applyLanguage(lang) {
+    const dict = translations[lang] || {};
+    const fallback = translations.en;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      const value = dict[key] !== undefined ? dict[key] : fallback[key];
+      if (value !== undefined) {
+        el.innerHTML = value;
+      }
+    });
+
+    langButtons.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+  }
+
+  langButtons.forEach(btn => {
+    btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+  });
+
+  applyLanguage('en');
+</script>
+
+</body>
+</html>
